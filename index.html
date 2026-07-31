@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hostel Outing System</title>
+    <!-- External Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+</head>
+<body class="bg-slate-50 font-sans min-h-screen text-slate-800 flex flex-col">
+
+    <nav class="bg-indigo-900 text-white p-4 shadow-md sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-white text-indigo-900 font-black px-2 py-1 rounded shadow-sm">🏠</div>
+                <span class="font-bold tracking-wide uppercase text-xs md:text-sm">HOSTEL OUTING SYSTEM</span>
+            </div>
+            <div class="space-x-2 flex">
+                <button onclick="openTab('student-login')" class="px-4 py-2 bg-white/10 rounded-lg font-bold text-xs hover:bg-white/20 transition-all">Student</button>
+                <button onclick="openTab('admin-login')" class="px-4 py-2 bg-white/10 rounded-lg font-bold text-xs hover:bg-white/20 transition-all">Admin</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto py-8 px-4 flex-grow" id="app-content">
+        
+        <!-- Student Login Tab -->
+        <div id="student-login" class="view-panel">
+            <div class="max-w-sm mx-auto bg-white p-8 rounded-2xl shadow-xl border border-slate-100 mt-6 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
+                <div class="text-center mb-8 mt-2">
+                    <span class="text-5xl drop-shadow-md">🎓</span>
+                    <h2 class="text-2xl font-black text-slate-800 mt-4 tracking-tight" id="greeting-text">Student Portal</h2>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Secure Authentication</p>
+                </div>
+                <div class="space-y-4">
+                    <input type="text" id="login-roll" placeholder="Roll Number" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl font-bold uppercase outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all">
+                    <input type="password" id="login-pass" placeholder="Password" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all">
+                    <button onclick="doStudentLogin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-black py-4 rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5 tracking-wide mt-2">SECURE LOGIN</button>
+                </div>
+            </div>
+
+            <!-- Live Pass Tracker -->
+            <div class="max-w-sm mx-auto mt-8 bg-white p-6 rounded-2xl shadow-lg border border-slate-200">
+                <div class="flex items-center gap-3 mb-4 border-b border-slate-100 pb-3">
+                    <div class="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 text-lg">📍</div>
+                    <div>
+                        <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide">Live Pass Tracker</h3>
+                        <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">No login required</p>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <input type="text" id="track-roll" placeholder="Enter Roll No..." class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold uppercase outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all">
+                    <button onclick="trackPassStatus()" class="bg-slate-800 hover:bg-slate-900 text-white font-black px-5 py-2 rounded-xl text-xs shadow-md transition-all transform hover:scale-105">TRACK</button>
+                </div>
+                <div id="track-result" class="hidden mt-4 p-4 rounded-xl text-sm font-black text-center border transition-all duration-300"></div>
+            </div>
+        </div>
+
+        <!-- Student Dashboard -->
+        <div id="student-dashboard" class="view-panel hidden-view max-w-xl mx-auto bg-white p-8 rounded-2xl shadow-xl mt-4 border border-slate-100">
+            <div class="flex justify-between items-center mb-6 border-b border-slate-100 pb-4">
+                <h2 class="text-2xl font-black text-slate-800">New Outpass Request</h2>
+                <button onclick="openTab('student-login')" class="text-xs bg-slate-100 text-slate-500 px-4 py-1.5 rounded-lg font-bold hover:bg-slate-200 transition-colors">Logout</button>
+            </div>
+            <div class="space-y-5">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Name</label>
+                        <input type="text" id="s-name" readonly class="w-full p-3 bg-slate-50 border border-slate-100 rounded-xl font-bold text-sm text-slate-600 outline-none">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Roll Number</label>
+                        <input type="text" id="s-roll" readonly class="w-full p-3 bg-slate-50 border border-slate-100 rounded-xl font-bold text-sm text-slate-600 outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-4 gap-3">
+                    <div class="col-span-1">
+                        <label class="text-[10px] font-black text-blue-600 uppercase tracking-widest">Room No</label>
+                        <input type="text" id="req-room" placeholder="Ex: 104" class="w-full p-3 border border-blue-100 rounded-xl font-bold text-sm outline-none focus:ring-2 focus:ring-blue-400 transition-all mt-1">
+                    </div>
+                    <div class="col-span-1">
+                        <label class="text-[10px] font-black text-blue-600 uppercase tracking-widest">Year</label>
+                        <select id="req-year" class="w-full p-3 border border-blue-100 rounded-xl font-bold text-sm outline-none focus:ring-2 focus:ring-blue-400 transition-all mt-1">
+                            <option value="1st Year">1st Year</option>
+                            <option value="2nd Year">2nd Year</option>
+                            <option value="3rd Year">3rd Year</option>
+                            <option value="4th Year">4th Year</option>
+                        </select>
+                    </div>
+                    <div class="col-span-2">
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Out Date/Time</label>
+                        <input type="datetime-local" id="req-out" class="w-full p-3 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all mt-1">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Expected Return Date/Time</label>
+                    <input type="datetime-local" id="req-return" class="w-full p-3 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all mt-1">
+                </div>
+                <input type="text" id="req-dest" placeholder="Destination" class="w-full p-4 border border-slate-200 rounded-xl outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 font-bold text-sm transition-all">
+                <textarea id="req-purpose" placeholder="Purpose of Outing" class="w-full p-4 border border-slate-200 rounded-xl h-24 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 font-bold text-sm resize-none transition-all"></textarea>
+                <input type="hidden" id="s-parent-email">
+                <button onclick="submitWithComplianceCheck()" id="submit-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-black py-4 rounded-xl shadow-lg shadow-blue-200 tracking-widest transition-all transform hover:-translate-y-0.5 mt-2">SUBMIT REQUEST</button>
+            </div>
+        </div>
+
+        <!-- Admin Login -->
+        <div id="admin-login" class="view-panel hidden-view">
+            <div class="max-w-sm mx-auto bg-white p-8 rounded-2xl shadow-xl border border-slate-100 mt-10 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1.5 bg-slate-800"></div>
+                <div class="text-center mb-8 mt-2">
+                    <span class="text-5xl drop-shadow-md">🛡️</span>
+                    <h2 class="text-2xl font-black text-slate-800 mt-4 tracking-tight">Warden Admin</h2>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Authorized Personnel Only</p>
+                </div>
+                <div class="space-y-4">
+                    <input type="text" id="a-login-id" placeholder="Admin ID (admin)" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl font-bold outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all">
+                    <input type="password" id="a-login-pass" placeholder="Password (admin123)" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all">
+                    <button onclick="doAdminLogin()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-black py-4 rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5 tracking-wide mt-2">ACCESS DASHBOARD</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div id="admin-dashboard" class="view-panel hidden-view max-w-7xl mx-auto mt-4 px-2">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-8 gap-4">
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">Live Admin Dashboard</h2>
+                    <p class="text-[10px] font-bold text-indigo-600 uppercase tracking-[0.2em] mt-1">Final Authorization Portal</p>
+                </div>
+                <div class="flex gap-2 w-full md:w-auto">
+                    <button onclick="showYearAnalytics()" class="flex-1 md:flex-none text-xs bg-indigo-50 text-indigo-700 border border-indigo-200 px-4 py-2.5 rounded-xl font-bold hover:bg-indigo-100 transition-colors shadow-sm">📈 Year Analytics</button>
+                    <button onclick="downloadExcel()" class="flex-1 md:flex-none text-xs bg-emerald-600 text-white px-4 py-2.5 rounded-xl font-bold hover:bg-emerald-700 transition-colors shadow-sm">📊 Export Excel</button>
+                    <button onclick="openTab('admin-login')" class="flex-1 md:flex-none text-xs bg-white text-slate-500 px-5 py-2.5 rounded-xl font-bold shadow-sm border border-slate-200 hover:bg-slate-50 transition-colors">Logout</button>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 mb-6 flex flex-col md:flex-row items-center gap-4 justify-between">
+                <div>
+                    <h3 class="text-sm font-black text-slate-800">Unlock Student Account</h3>
+                    <p class="text-[10px] font-bold uppercase text-slate-400 tracking-widest">Unlock a student with 3 late strikes</p>
+                </div>
+                <div class="flex gap-2 w-full md:w-96">
+                    <input type="text" id="unfreeze-roll" placeholder="Enter Roll No..." class="border border-slate-200 bg-slate-50 p-3 rounded-lg text-xs font-bold uppercase w-full outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100">
+                    <button onclick="unfreezeStudent()" class="bg-emerald-500 text-white px-6 py-3 rounded-lg text-xs font-bold shadow-sm hover:bg-emerald-600 tracking-widest uppercase">UNLOCK</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8 text-center">
+                <div class="stats-card bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Total</p>
+                    <p id="stat-total" class="text-3xl md:text-4xl font-black text-slate-700">0</p>
+                </div>
+                <div class="stats-card bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                    <p class="text-[10px] font-black text-amber-500 uppercase tracking-widest mb-1">Pending</p>
+                    <p id="stat-pending" class="text-3xl md:text-4xl font-black text-amber-600">0</p>
+                </div>
+                <div class="stats-card bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                    <p class="text-[10px] font-black text-emerald-500 uppercase tracking-widest mb-1">Out Now</p>
+                    <p id="stat-out" class="text-3xl md:text-4xl font-black text-emerald-600">0</p>
+                </div>
+                <div class="stats-card bg-red-50 p-5 rounded-2xl shadow-sm border border-red-200 animate-pulse">
+                    <p class="text-[10px] font-black text-red-600 uppercase tracking-widest mb-1">Late Returns</p>
+                    <p id="stat-late" class="text-3xl md:text-4xl font-black text-red-600">0</p>
+                </div>
+                <div class="stats-card bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Rejected</p>
+                    <p id="stat-rejected" class="text-3xl md:text-4xl font-black text-slate-500">0</p>
+                </div>
+            </div>
+
+            <div class="mb-4 relative max-w-md">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <span class="text-slate-400">🔍</span>
+                </div>
+                <input type="text" id="searchBar" onkeyup="filterTable()" placeholder="Search by Name or Roll Number..." class="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 shadow-sm font-bold text-slate-600">
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden mb-20 border border-slate-100">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm" id="recordsTable">
+                        <thead class="bg-slate-50 text-[10px] text-slate-500 uppercase font-black tracking-widest border-b border-slate-100">
+                            <tr>
+                                <th class="px-6 py-4">Student</th>
+                                <th class="px-4 py-4">Room & Year</th>
+                                <th class="px-6 py-4">Out / Return</th>
+                                <th class="px-6 py-4">Destination</th>
+                                <th class="px-6 py-4 text-center">Status</th>
+                                <th class="px-6 py-4 text-center">Admin Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-requests-container" class="divide-y divide-slate-50"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Connects to Vite's JS and CSS files -->
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>
